@@ -1,11 +1,8 @@
-tap "argoproj/tap"
-tap "bufbuild/buf"
-tap "clojure/tools"
-tap "cockroachdb/tap"
-tap "coin-or-tools/coinor"
-tap "ddosify/tap"
-tap "fairwindsops/tap"
-tap "hashicorp/tap"
+tap "argoproj/tap", trusted: true
+tap "bufbuild/buf", trusted: true
+tap "cockroachdb/tap", trusted: true
+tap "coin-or-tools/coinor", trusted: true
+tap "hashicorp/tap", trusted: true
 brew "ack", link: false
 brew "aom"
 brew "apr-util"
@@ -148,12 +145,8 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "argoproj/tap/kubectl-argo-rollouts"
 brew "bufbuild/buf/buf"
-brew "clojure/tools/clojure"
 brew "cockroachdb/tap/cockroach"
 brew "cockroachdb/tap/cockroach-sql"
-brew "ddosify/tap/ddosify"
-brew "fairwindsops/tap/pluto"
-brew "fairwindsops/tap/polaris"
 brew "hashicorp/tap/terraform"
 cask "alfred"
 cask "boop"
