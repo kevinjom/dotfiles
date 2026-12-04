@@ -48,7 +48,7 @@ link_dotfiles() {
 ensure_brew
 
 log "installing brew formulas"
-brew bundle --file="$BREW_DIR/Brewfile"
+brew bundle --file="$BREW_DIR/Brewfile" || echo "brew bundle reported failures; continuing"
 
 log "installing Oh My Zsh"
 if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
