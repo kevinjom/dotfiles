@@ -1,0 +1,13 @@
+theme = Deep Current
+
+font-family = Monaco
+font-size = 18
+
+background-opacity = 0.72
+background-blur = 21
+
+scrollbar = never
+cursor-style = block
+cursor-style-blink = false
+# Keep the block cursor at the prompt. iTerm does not switch it to a bar.
+shell-integration-features = no-cursor

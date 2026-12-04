@@ -45,6 +45,13 @@ link_dotfiles() {
   done < <(find "$DOT_FILE_DIR" -type f -print0)
 }
 
+link_ghostty_config() {
+  local src="$DOT_FILE_DIR/config/ghostty/config.ghostty"
+  local dest="$HOME/.config/ghostty/config.ghostty"
+  mkdir -p "$(dirname "$dest")"
+  ln -sfn "$src" "$dest"
+}
+
 ensure_brew
 
 log "installing brew formulas"
@@ -87,6 +94,7 @@ mkdir -p "$HOME/.git-templates"
 
 log "applying dotfiles"
 link_dotfiles
+link_ghostty_config
 
 log "installing zsh plugins"
 if [[ -f "$(brew --prefix)/opt/zplug/init.zsh" ]]; then
