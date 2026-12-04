@@ -1,5 +1,5 @@
 alias ll='ls -alh'
-alias tailf='tailf -f'
+alias tailf='tail -f'
 
 alias vi='vim'
 
@@ -19,7 +19,7 @@ alias d='docker'
 
 alias -s txt=vim
 alias -s csv=vim
-alias -g ...='../..'
+# alias -g ...='../..'
 alias -g ....='../..'
 alias -g .....='../..'
 alias -g X='| xargs'

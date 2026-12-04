@@ -1,34 +1,48 @@
-source ~/.aliases
+[[ -f ~/.aliases ]] && source ~/.aliases
 
-autoload -Uz compinit && compinit
+# Homebrew (Apple Silicon or Intel). zshrc also runs brew shellenv.
+if [[ -z "${HOMEBREW_PREFIX:-}" ]]; then
+  if [[ -x /opt/homebrew/bin/brew ]]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [[ -x /usr/local/bin/brew ]]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  fi
+fi
 
+if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
+  fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+fi
+
+autoload -Uz compinit && compinit -u
 
 # zplug
-export ZPLUG_HOME=$(brew --prefix zplug)
-source $ZPLUG_HOME/init.zsh
-zplug "zsh-users/zsh-syntax-highlighting", defer:2
-zplug "zsh-users/zsh-autosuggestions"
-zplug load
-# zplug install
+if [[ -n "${HOMEBREW_PREFIX:-}" && -f "$HOMEBREW_PREFIX/opt/zplug/init.zsh" ]]; then
+  export ZPLUG_HOME="$HOMEBREW_PREFIX/opt/zplug"
+  source "$ZPLUG_HOME/init.zsh"
+  zplug "zsh-users/zsh-syntax-highlighting", defer:2
+  zplug "zsh-users/zsh-autosuggestions"
+  zplug load
+fi
 
 # exports
 
 export LC_ALL=en_US.UTF-8
-export PATH="$PATH:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-export PATH="$PATH:/opt/homebrew/bin"
+export ANDROID_SDK_ROOT=/Users/${USER}/Library/Android/sdk
+export ANDROID_HOME="$ANDROID_SDK_ROOT"
+export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/tools/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH
+export PATH="$PATH:${HOME}/go/bin"
 export EDITOR='vim'
 export GPG_TTY=$(tty)
 
-# Adnroid
-#export ANDROID_SDK_ROOT=/Users/${USER}/Library/Android/sdk
-#export ANDROID_HOME="$ANDROID_SDK_ROOT"
-#export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/tools/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH
+if [[ -n "${HOMEBREW_PREFIX:-}" && -x "$HOMEBREW_PREFIX/opt/ruby/bin/ruby" ]]; then
+  export PATH="$HOMEBREW_PREFIX/opt/ruby/bin:$PATH"
+  gem_bin="$("$HOMEBREW_PREFIX/opt/ruby/bin/ruby" -e 'print Gem.bindir')"
+  [[ -n "$gem_bin" ]] && export PATH="$gem_bin:$PATH"
+fi
 
 # z
-. `brew --prefix`/etc/profile.d/z.sh
-
-if [ -z $MY_GIT_REPO ];then
-  export MY_GIT_REPO=~/github/kevinjom/
+if [[ -n "${HOMEBREW_PREFIX:-}" && -f "$HOMEBREW_PREFIX/etc/profile.d/z.sh" ]]; then
+  source "$HOMEBREW_PREFIX/etc/profile.d/z.sh"
 fi
 
 rm_docker_containers(){
@@ -44,8 +58,7 @@ helm_del_all() {
 }
 
 start_docker(){
-  docker_tool_dir="/Applications/Docker/Docker Quickstart Terminal.app/Contents/Resources/Scripts"
-    bash "$docker_tool_dir/start.sh"
+  colima start
 }
 
 rm_empty_files(){
@@ -60,7 +73,7 @@ upgrade_brew_formuals(){
 ## if this is not in a tmux session, set term to `xterm-256color`
 [[ $TMUX = "" ]] && export TERM="xterm-256color"
 
-export GRADLE_OPTS="$GRADLE_OPTS -Dorg.gradle.daemon=true"
+export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.daemon=true"
 
 export BUNDLER_EDITOR=vim
 
@@ -79,31 +92,30 @@ rm_br(){
   git branch | grep -v master | grep $1 | xargs git branch -D
 }
 
-[[ -f ~/.darwinrc ]] && uname | grep -i darwin && source ~/.darwinrc
+[[ -f ~/.darwinrc ]] && uname | grep -qi darwin && source ~/.darwinrc
 
-source $(brew --prefix asdf)/libexec/asdf.sh
+if [[ -n "${HOMEBREW_PREFIX:-}" && -f "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.sh" ]]; then
+  source "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.sh"
+fi
 
 # nvm
-  export NVM_DIR="$HOME/.nvm"
-  [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-  [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+export NVM_DIR="$HOME/.nvm"
+if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
+  [[ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ]] && source "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+  [[ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ]] && source "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
+fi
 
-# which nvm > /dev/null && export NVM_DIR="/Users/${USER}/.nvm"  && [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
-
-# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-# completions
-[[ -d `brew --prefix`/share/zsh-site-functins ]] && . `brew --prefix`/share/zsh/site-functions/
-
-if command -v jenv &> /dev/null; then
+if command -v jenv >/dev/null 2>&1; then
   export PATH="$HOME/.jenv/bin:$PATH"
   eval "$(jenv init -)"
-  # jenv enable-plugin export
 fi
 
 if [[ -d /usr/local/Caskroom/google-cloud-sdk/ ]]; then
   source "/usr/local/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/path.zsh.inc"
   source "/usr/local/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/completion.zsh.inc"
+elif [[ -d /opt/homebrew/Caskroom/google-cloud-sdk/ ]]; then
+  source "/opt/homebrew/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/path.zsh.inc"
+  source "/opt/homebrew/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/completion.zsh.inc"
 fi
 
 # kubectl krew
