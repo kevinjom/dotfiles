@@ -10,7 +10,8 @@ Plug 'w0rp/ale'
 " Plug 'mattn/gist-vim'
 " Plug 'mattn/webapi-vim'
 Plug 'vim-airline/vim-airline'
-Plug 'ctrlpvim/ctrlp.vim'
+Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+Plug 'junegunn/fzf.vim'
 Plug 'scrooloose/nerdtree'
 Plug 'tpope/vim-surround'
 Plug 'rking/ag.vim'
@@ -49,7 +50,6 @@ Plug 'rust-lang/rust.vim', { 'for': 'rust' }
 Plug 'ecomba/vim-ruby-refactoring', { 'for': 'ruby' }
 Plug 'tpope/vim-dispatch'
 Plug 'mattn/emmet-vim'
-Plug 'DavidEGx/ctrlp-smarttabs'
 " Plug 'johngrib/vim-game-snake'
 Plug 'pangloss/vim-javascript', { 'for': 'javascript' }
 Plug 'mxw/vim-jsx', { 'for': 'javascript.jsx' }

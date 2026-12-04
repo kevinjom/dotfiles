@@ -71,10 +71,9 @@ nnoremap <Down> <NOP>
 " option settings for plugins
 " ---------------------------------
 
-let g:ctrlp_custom_ignore='node_modules\|DS_Store\|bower_components\|.idea\|target\|build\|.git\'
-" let g:ctrlp_working_path_mode = 'a'
+" hidden files, skip the same junk CtrlP ignored
+let $FZF_DEFAULT_COMMAND = 'rg --files --hidden --glob "!.git/*" --glob "!node_modules/*" --glob "!bower_components/*" --glob "!.idea/*" --glob "!target/*" --glob "!build/*" --glob "!**/.DS_Store"'
 let NERDTreeShowHidden=1
-let g:ctrlp_show_hidden = 1
 
 " ultisnips
 let g:UltiSnipsExpandTrigger="<tab>"
@@ -105,9 +104,9 @@ nmap <silent> <leader>tv :TestVisit<CR>
 " ruby
 :nnoremap <leader>rr :!ruby -r rb-readline %<CR>
 
-" ctrlp smart tabs
-let g:ctrlp_extensions = ['smarttabs']
-nnoremap <leader>e :CtrlPSmartTabs<CR>
+" fzf
+nnoremap <C-p> :Files<CR>
+nnoremap <leader>e :Buffers<CR>
 
 " ale
 let g:ale_fix_on_save = 1
